@@ -107,24 +107,29 @@ private:
     }
     void cif(std::string&s){
         int flag_equles=s.find_first_of('=');
+
+
+        std::string var1=s.substr(0,flag_equles-1);
+        std::string var2=s.substr(flag_equles+2);
+
         if(flag_equles!=s.npos&&s[flag_equles+1]=='='){
             std::string arg1,arg2;
 
             if(s[0]=='$'){
-                arg1=var[s.substr(0,flag_equles)];
+                arg1=var[var1];
             }else if(s[0]=='&'){
-                arg1=config[s.substr(0,flag_equles)];
+                arg1=config[var1];
             }else{
-                arg1=s.substr(0,flag_equles);
+                arg1=var1;
             }
 
 
             if(s[flag_equles+2]=='$'){
-                arg2=var[s.substr(flag_equles+2)];
+                arg2=var[var2];
             }else if(s[0]=='&'){
-                arg2=config[s.substr(flag_equles+2)];
+                arg2=config[var2];
             }else{
-                arg2=s.substr(flag_equles+2);
+                arg2=var2;
             }
 
 
