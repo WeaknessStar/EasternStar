@@ -13,8 +13,12 @@
 
 #define SRC_PATH "&SRC_PATH"
 #define RUN_ENV "&RUN_ENV"
+#define HOLING "&DEFAULT_HOLING"
 #define PATH_SPLITER "&PATH_SPILITER"
 #define COMPILER_PATH "&COMPILER_PATH"
+
+typedef void(*MakeFunc)(std::vector<std::string>&,std::string&,int);
+
 
 std::unordered_map<std::string,int> mapping;
 int getId(std::string str,std::string &arg){
@@ -64,6 +68,11 @@ void splitToArgvs(std::string &str,std::vector<std::string> &arr){
 }
 
 std::unordered_map<std::string,std::string> config;
+
+void execMakeC(std::vector<std::string>&sourceFile,std::string&output,int compilerType){}
+void execMackRust(std::vector<std::string>&sourceFile,std::string&output,int compilerType){}
+void execMakeASM(std::vector<std::string>&sourceFile,std::string&output,int compilerType){}
+
 class ExecuteEntity{
 private:
     std::string path;
@@ -129,20 +138,42 @@ private:
         }
     end:
     }
-    //Unfinish
     int cmake(std::string&argv){
-        std::vector<std::string> vec;
-        splitToArgvs(argv,vec);
-        std::vector<std::string> arg;
-        if(vec[1]=="C_CPP"){
-
-        }else if(vec[1]=="Rust"){
-
-        }else if(vec[1]=="ASM"){
-
-        }else {
-            return 1;
+        static MakeFunc func[3]={execMakeC,execMackRust,execMakeASM};
+        int compiler=-1;
+        int compilerType=-1;
+        std::vector<std::string> sourceFile;
+        std::string outputFile="";
+        std::vector<std::string> args;
+        splitToArgvs(argv,args);
+        for(int p=0;p<args.size();p++){
+            if(args[p][1]=='o'){
+                outputFile=args[p+1];
+                p++;
+            }else if(args[p][1]=='t'){
+                p++;
+                if(args[p]=="BootFile")compilerType=0;
+                else if(args[p]=="KernelDriver")compilerType=1;
+                else if(args[p]=="KernelFile")compilerType=2;
+                else if(args[p]=="KernelExecutable")compilerType=3;
+                else if(args[p]=="UserDynmicImportLibrary")compilerType=4;
+                else if(args[p]=="UserExecutable")compilerType=5;
+                else throw std::runtime_error("Type: "+args[p]+" not defined!");
+            }else if(args[p][1]=='c'){
+                p++;
+                if(args[p]=="C_CPP")compiler=0;
+                else if(args[p]=="Rust")compiler=1;
+                else if(args[p]=="ASM")compiler=2;
+                else throw std::runtime_error("Compiler: "+args[p]+" is not support!");
+            }else if(args[p][1]=='f'){
+                p++;
+                while(args[p][0]!='-'){
+                    sourceFile.push_back(args[p]);
+                    p++;
+                }
+            }else throw std::runtime_error("Argv: "+args[p]+" not support!") ;
         }
+        func[compiler](sourceFile,outputFile,compilerType);
         return 0;
     }
 
@@ -204,7 +235,8 @@ private:
                 break;
             }
             case 4:{
-                if(cmake(c)){
+                std::string args=replaceVar(c);
+                if(cmake(args)){
                     std::cout<<"Arguement Error!"<<" at line "<<ptr;
                 }
                 break;
@@ -279,6 +311,7 @@ void initConfig(char*runPath){
     config[SRC_PATH]=path;
 }
 int main(int argc,char**argv){
+    initConfig(argv[0]);
     ExecuteEntity *exec=new ExecuteEntity(argv[1]);
     exec->startRun();
     delete exec;
