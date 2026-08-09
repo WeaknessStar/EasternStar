@@ -1,0 +1,23 @@
+{
+    "configurations": [
+        {
+            "name": "Win32",
+            "includePath": [
+                "${workspaceFolder}/**"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE"
+            ],
+            "intelliSenseMode": "windows-gcc-x64",
+            "cStandard": "c23",
+            "cppStandard": "c++23",
+            "compilerPath": "\"D:\\MySoftware\\CLion 2026.1.1\\bin\\mingw\\bin\\gcc.exe\"",
+            "compilerArgs": [
+                "-Os"
+            ]
+        }
+    ],
+    "version": 4
+}

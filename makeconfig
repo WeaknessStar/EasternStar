@@ -1,0 +1,2 @@
+setConf DEFAULT_HOLING=FUNCTION_EXPORT
+include "&SRC_PATH&\src\easternstar.make"
