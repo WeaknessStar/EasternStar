@@ -13,12 +13,12 @@
 
 #define SRC_PATH "&SRC_PATH"
 #define RUN_ENV "&RUN_ENV"
+#define C_COMPILER "&C_COMPILER"
 #define HOLING "&DEFAULT_HOLING"
 #define PATH_SPLITER "&PATH_SPILITER"
 #define COMPILER_PATH "&COMPILER_PATH"
 
 typedef void(*MakeFunc)(std::vector<std::string>&,std::string&,int);
-
 
 std::unordered_map<std::string,int> mapping;
 int getId(std::string str,std::string &arg){
@@ -68,8 +68,74 @@ void splitToArgvs(std::string &str,std::vector<std::string> &arr){
 }
 
 std::unordered_map<std::string,std::string> config;
-
-void execMakeC(std::vector<std::string>&sourceFile,std::string&output,int compilerType){}
+void execMakeC(std::vector<std::string>&sourceFile,std::string&output,int compilerType){
+    std::stringstream command;
+    if(config[C_COMPILER]=="gcc"){
+        if(config[RUN_ENV]==WINDOWS){
+            command<<config[COMPILER_PATH]<<'\\'<<"gcc.exe";
+        }else{
+            command<<config[COMPILER_PATH]<<'/'<<"gcc";
+        }
+        command<< " -I"<<config[SRC_PATH];
+        command<<" -D "<<config[HOLING];
+        command<<" -O2";
+        switch (compilerType){
+        case 0:{
+            command<<" -m32";
+            command<<" -fno-builtin -fnostdinc -fnostdlib ";
+            command<<"-e efi_main -Wl,--subsystem,10";
+        }
+        case 1:{
+            command<<" -fno-builtin -fnostdinc -fnostdlib -fnostartfiles -fnodefaultlibs";
+            command<<" -e __unusedMain";
+        }
+        case 2:{
+            command<<" -fno-builtin -fnostdinc -fnostdlib -fnostartfiles -fnodefaultlibs";
+            command<<" -e _es_PreKernelMain";
+        }
+        case 3:{
+            command<<" -fno-builtin -fnostdinc -fnostdlib -fnostartfiles -fnodefaultlibs";
+            command<<" -e _es_PreDeviceMain";
+        }
+        case 4:{
+            command<<" -e _es_PreDilLib";
+        }
+        case 5:{}
+        }
+        command<<" -o "<<output;
+        for(auto &v:sourceFile)command<<v;
+        system(command.str().c_str());
+    }else{
+        command<<config[COMPILER_PATH]<<'\\'<<"cl.exe";
+        command<< " -I"<<config[SRC_PATH];
+        command<<" -D"<<config[HOLING];
+        switch (compilerType){
+        case 0:{
+            command<<" -m32";
+            command<<" -fno-builtin -fnostdinc -fnostdlib ";
+            command<<"-e efi_main -Wl,--subsystem,10";
+        }
+        case 1:{
+            command<<" -fno-builtin -fnostdinc -fnostdlib -fnostartfiles -fnodefaultlibs";
+            command<<" -e __unusedMain";
+        }
+        case 2:{
+            command<<" -fno-builtin -fnostdinc -fnostdlib -fnostartfiles -fnodefaultlibs";
+            command<<" -e _es_PreKernelMain";
+        }
+        case 3:{
+            command<<" -fno-builtin -fnostdinc -fnostdlib -fnostartfiles -fnodefaultlibs";
+            command<<" -e _es_PreDeviceMain";
+        }
+        case 4:{
+            command<<" -e _es_PreDilLib";
+        }
+        case 5:{}
+        }
+        for(auto &v:sourceFile)command<<v;
+        system(command.str().c_str());
+    }
+}
 void execMackRust(std::vector<std::string>&sourceFile,std::string&output,int compilerType){}
 void execMakeASM(std::vector<std::string>&sourceFile,std::string&output,int compilerType){}
 
@@ -159,8 +225,8 @@ private:
                 p++;
                 if(args[p]=="BootFile")compilerType=0;
                 else if(args[p]=="KernelDriver")compilerType=1;
-                else if(args[p]=="KernelFile")compilerType=2;
-                else if(args[p]=="KernelExecutable")compilerType=3;
+                else if(args[p]=="KernelExecutable")compilerType=2;
+                else if(args[p]=="DeviceKernelDriver")compilerType=3;
                 else if(args[p]=="UserDynmicImportLibrary")compilerType=4;
                 else if(args[p]=="UserExecutable")compilerType=5;
                 else throw std::runtime_error("Type: "+args[p]+" not defined!");
@@ -316,6 +382,10 @@ void initConfig(char*runPath){
     config[SRC_PATH]=path;
 }
 int main(int argc,char**argv){
+    if(argc!=2){
+        std::cout<<"Argvunment need four!";
+        exit(0);
+    }
     initConfig(argv[0]);
     ExecuteEntity *exec=new ExecuteEntity(argv[1]);
     exec->startRun();

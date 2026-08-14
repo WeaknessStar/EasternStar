@@ -1,2 +1,5 @@
 setConf DEFAULT_HOLING=FUNCTION_EXPORT
+# 必须实现
+setConf COMPILER_PATH=D:\MySoftware\mingw64\bin
+#
 include "&SRC_PATH&\src\easternstar.make"
