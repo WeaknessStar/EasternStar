@@ -1,3 +1,4 @@
 # EasternStar
-A simple OS,but it is developing.
-Warning: MSVC Compiler is not supported!
+## 描述
+一个设想中的操作系统，可惜我没有太多时间去实现它😊
+### 真的很可惜
