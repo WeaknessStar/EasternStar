@@ -13,7 +13,7 @@
             "intelliSenseMode": "windows-gcc-x64",
             "cStandard": "c23",
             "cppStandard": "c++23",
-            "compilerPath": "\"D:\\MySoftware\\CLion 2026.1.1\\bin\\mingw\\bin\\gcc.exe\"",
+            "compilerPath": "D:\\MySoftware\\mingw64\\bin\\g++.exe",
             "compilerArgs": [
                 "-Os"
             ]
