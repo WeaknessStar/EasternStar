@@ -1,0 +1,17 @@
+@set_var compiler_env="Windows_NT"
+@set_var compiler_name="GCC"
+@set_var compiler_version="16.0.0"
+@set_var compiler_path="D:/MySoftware/mingw64/bin/"
+@set_var compiler_type_C_CPP="$(compiler_path)/gcc"
+@limit{
+    compiler_name="GCC"
+}=>{
+    @set_var output_flag="-o"
+    //
+    @set_var type_kernel_pre="-ffreestanding -nostdlib -nostdinc -fno-builtin -fno-stack-protector -c"
+    @set_var type_kernel_post=""
+    //
+    @set_var type_device_driver_pre "-ffreestanding -nostdlib -nostdinc -fno-builtin -fno-stack-protector -c"
+    @set_var type_device_driver_post=""
+    //
+}

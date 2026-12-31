@@ -1,0 +1,17 @@
+
+@limit {
+    $(task_name)="kernel"
+}=>{
+    @add_src entry_asm.S=>kernel
+    @add_src entry.h=>kernel
+    @add_src entry.c=>kernel
+    @add_src tmp_idt.h=>kernel
+}
+@limit {
+    $(task_name)="tiny_kernel"
+}=>{
+    @add_src entry_asm.S=>tiny_kernel
+    @add_src entry.h=>tiny_kernel
+    @add_src entry.c=>tiny_kernel
+    @add_src tmp_idt.h=>tiny_kernel
+}

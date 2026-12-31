@@ -1,5 +1,6 @@
-setConf DEFAULT_HOLING=FUNCTION_EXPORT
-# 必须实现
-setConf COMPILER_PATH=D:\MySoftware\mingw64\bin
-#
-include "&SRC_PATH&\src\easternstar.make"
+#Root
+@define exec_shell="root.mf"
+@define config_file="config.mf"
+#EndRoot
+//别乱修改!!!
+//Don't modify it!!!

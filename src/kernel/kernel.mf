@@ -1,0 +1,15 @@
+@task_new kernel
+@set_output "$(output_path)/[Boot]/EasternStar/kernel/kernel.o"=>kernel
+@set_type "kernel"=>kernel
+@set_compiler "C_CPP"=>kernel
+@limit{
+    compiler_name="GCC"
+}=>{
+    @add_postcommand "$(compiler_path)/ld -static -nostdlib -T $(self_path)/linker.ld -o $(output_path)/[Boot]/EasternStar/kernel/kernel.i $(output_path)/[Boot]/EasternStar/kernel/kernel.o"
+    @add_postcommand "$(compiler_path)/objcopy -O binary $(output_path)/[Boot]/EasternStar/kernel/kernel.i $(output_path)/[Boot]/EasternStar/kernel/kernel.k"
+    @del "$(output_path)/[Boot]/EasternStar/kernel/kernel.o"
+    @del "$(output_path)/[Boot]/EasternStar/kernel/kernel.i"
+}
+//应添加点啥
+@task_end
+@exec kernel
