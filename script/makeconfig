@@ -1,4 +1,9 @@
 #Root
+@define compiler_env="Windows_NT"
+@define c_compiler_name="GCC"
+@define c_compiler_version="16.0.0"
+@define c_compiler_path="D:/MySoftware/mingw64/bin/"
+@define output_path="$(workspace_path)/output"
 @define exec_shell="root.mf"
 @define config_file="config.mf"
 #EndRoot

@@ -5,8 +5,8 @@
 @limit{
     compiler_name="GCC"
 }=>{
-    @add_postcommand "$(compiler_path)/ld -static -nostdlib -T $(self_path)/linker.ld -o $(output_path)/[Boot]/EasternStar/kernel/kernel.i $(output_path)/[Boot]/EasternStar/kernel/kernel.o"
-    @add_postcommand "$(compiler_path)/objcopy -O binary $(output_path)/[Boot]/EasternStar/kernel/kernel.i $(output_path)/[Boot]/EasternStar/kernel/kernel.k"
+    @add_postcommand "$(c_compiler_path)/ld -static -nostdlib -T $(self_path)/linker.ld -o $(output_path)/[Boot]/EasternStar/kernel/kernel.i $(output_path)/[Boot]/EasternStar/kernel/kernel.o"
+    @add_postcommand "$(c_compiler_path)/objcopy -O binary $(output_path)/[Boot]/EasternStar/kernel/kernel.i $(output_path)/[Boot]/EasternStar/kernel/kernel.k"
     @del "$(output_path)/[Boot]/EasternStar/kernel/kernel.o"
     @del "$(output_path)/[Boot]/EasternStar/kernel/kernel.i"
 }
