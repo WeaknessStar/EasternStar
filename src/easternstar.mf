@@ -1,2 +1,2 @@
 //注意：include路径已经添加编译器的gcc目录，无需写make.mf
-@include "$(self_path)/kernel/kernel.mf"
+@include "$(self_path)/kernel.mf"
