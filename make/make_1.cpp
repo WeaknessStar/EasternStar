@@ -1,126 +1,162 @@
+#include <unordered_map>
 #include <iostream>
+#include <fstream>
 #include <string>
-#include <vector>
-#include <algorithm>
-#include <map>
-#include <set>
-#include <queue>
-#include <stack>
-#include <utility>
-#include <cmath>
-#include <climits>
-#include <cstring>
-#include <numeric>
-#include <complex>
-#include <cassert>
 #include <functional>
-#include <bitset>
-#include <immintrin.h> // AVX2
-//头尾标记法，使用偏移量
-class MemoryPool{
-private:
-    void* memory;
-    int size;
-    bool isUsed(void* block){
-        return ((int*)block)[0] & 0xC0000000;
-    }
-    int mem_size(void* block){
-        return ((int*)block)[0] & 0x3FFFFFFF;
-    }
-    void setUsed(void* block){
-        ((int*)block)[0] |= 0xC0000000;
-        ((int*)(block+mem_size(block)+4))[0] |= 0xC0000000;
-    }
-    void setUnused(void* block){
-        ((int*)block)[0] &= 0x3FFFFFFF;
-        ((int*)(block+mem_size(block)+4))[0] &= 0x3FFFFFFF;
-    }
-    void split(void* block, int size){
-        int right_size=mem_size(block)-size-8;
-        ((int*)(block))[0]=size;
-        ((int*)(block+size+4))[0]=-size;
-        ((int*)(block+size+8))[0]=right_size;
-        ((int*)(block+size+8+right_size))[0]=-right_size;
-    }
-    void merge(void* block,bool pushUpFlag=false,bool pushDownFlag=false){
-        void* up=block-8-mem_size(block-4);
-        void* down=block+mem_size(block)+8;
-        if(pushUpFlag&&!isUsed(up)){
-            int new_size=mem_size(up)+mem_size(block)+8;
-            ((int*)up)[0]=new_size;
-            ((int*)(up+new_size+4))[0]=-new_size;
-            merge(up,true);
-        }
-        if(pushDownFlag&&!isUsed(down)){
-            int new_size=mem_size(down)+mem_size(down-4)+8;
-            block=down-mem_size(down-4)-8;
-            ((int*)block)[0]=new_size;
-            ((int*)(block+new_size+4))[0]=-new_size;
-            merge(block,false,true);
-        }
-    }
+#include <vector>
+class Pool{
 public:
-    MemoryPool(int size): size(size){
-        memory = malloc(size);
-        if (memory==nullptr){
-            throw std::bad_alloc();
-        }
-        memset(memory, 0, size);
-        ((int*)memory)[0]=size-8;
-        ((int*)(memory+size-4))[0]=0;
+    Pool(){
+        
     }
-    ~MemoryPool(){
-        free(memory);
+    std::vector<Task*> tasks;
+    void addTask(Task* task){
+        tasks.push_back(task);
     }
-    void* allocate(int size){
-        if(size > this->size||size<=0){
-            throw std::bad_alloc();
-        }
-        if(size<8)size=8;
-        void* block=memory;
-        while(true){
-            if(block>memory+this->size){
-                throw std::bad_alloc();
-            }
-            if(isUsed(block)){
-                block=block+mem_size(block)+8;
-                continue;
-            }
-            if(mem_size(block)>size){
-                block=block+mem_size(block)+8;
-                continue;
-            }
-            else if(mem_size(block)==size){
-                setUsed(block);
-                return block+4;
-            }
-            else{
-                if(mem_size(block)>size+16)
-                    split(block, size);
-                setUsed(block);
-                return block+4;
-            }
-        }
+    void run(){
+        
     }
-    void free(void* fMemory){
-        if(fMemory==nullptr||fMemory< memory||fMemory>memory+this->size){
-            return;
-        }
-        setUnused(fMemory-4);
-        merge(fMemory-4,true,true);
+};
+class Task{
+public:
+    std::vector<std::string> source;
+    std::string compiler;
+    std::string pre_command;
+    std::string post_command;
+    std::string output;
+    Task* parent;
+    void run(){
+        std::stringstream command;
+        command<<compiler<<' ';
+        command<<pre_command;
+        command<<" -o "<<output;
+        for (auto&v:source)
+            command<<' '<<v;
+        command<<post_command;
     }
 };
 
-int main(){
-    MemoryPool pool(1024*1024);
-    void* p1 = pool.allocate(10);
-    void* p2 = pool.allocate(20);
-    void* p3 = pool.allocate(30);
-    pool.free(p2);
-    void* p4 = pool.allocate(25);
-    pool.free(p1);
-    void* p5 = pool.allocate(15);
-    pool.free(p3);
-    //Test
+class Shell{
+public:
+    std::unordered_map<std::string,std::string> variable;
+    Shell* parent;
+    void run(std::fstream& f);
+    Shell(Shell* parent,std::string &path):parent(parent){
+        std::fstream f(path);
+        if(!f.is_open()){
+            std::cerr << "File not found." << std::endl;
+            exit(1);
+        }
+        run(f);
+    }
+    std::string &getVariable(std::string& name);
+};
+
+std::unordered_map<std::string,std::function<void(Shell*)>>func;
+
+void task_new(Shell* task){
     
+}
+void Shell::run(std::fstream& f){
+    std::string line;
+    while(std::getline(f,line)){
+        if(line[0]=='@'){
+            
+        }
+    }
+}
+std::string& Shell::getVariable(std::string& name){
+    if(variable.find(name)!=variable.end())
+        return variable[name];
+    if(parent!=nullptr)
+        return parent->getVariable(name);
+    return "";
+}
+
+//Global variable
+bool debugMode=false;
+std::vector<std::string> config;
+
+void make(std::string& file){
+    if(config.empty()){
+        std::fstream f(file);
+        if(!f.is_open()){
+            std::cerr << "File not found." << std::endl;
+            exit(1);
+        }
+        std::string line;
+        while(std::getline(f,line)){
+            if(line[0]!='//')
+                config.push_back(line);
+        }
+    }
+    for(auto& line:config){
+        if(line[0]=="#"){
+
+        }
+    }
+}
+void clean(std::string& file){
+    if(config.empty()){
+        std::fstream f(file);
+        if(!f.is_open()){
+            std::cerr << "File not found." << std::endl;
+            exit(1);
+        }
+        std::string line;
+        while(std::getline(f,line)){
+            if(line[0]!='#')
+                config.push_back(line);
+        }
+    }
+}
+void run(std::string& file){
+    
+}
+int main(int argc, char* argv[]){
+    if(argc <2 ){
+        std::cerr << "Please use a argument" << std::endl;
+        return 1;
+    }
+    std::string file="makeconfig";
+    if(argc>3){
+        for(int i=2;i<argc;i++){
+            if(strcmpA(argv[i],"-f")==0){
+                if(i+1<argc)
+                    file=argv[i+1];
+                    i++;
+                else{
+                    std::cerr << "Please use a file path after -f." << std::endl;
+                    exit(1);
+                }
+            }
+            if(strcmpA(argv[i],"-d")==0||strcmpA(argv[i],"--debug")==0){
+                debugMode=true;
+            }
+        }
+    }
+    if(strcmpA(argv[1],"make")==0){
+        make(file);
+    }else if(strcmpA(argv[1],"clean")==0){
+        clean(file);
+    }else if(strcmpA(argv[1],"help")==0){
+        std::cout<<"Usage:[Program] [command] [args...]"<<std::endl
+            <<"command:"<<std::endl
+            <<"\tmake\t\tMake the project"<<std::endl
+            <<"\tclean\t\tClean the project"<<std::endl
+            <<"\thelp\t\tShow this help"<<std::endl
+            <<"\tversion\t\tShow the program version"<<std::endl
+            <<"\trun\t\tAuto make and run the project"<<std::endl
+            <<"args:"<<std::endl
+            <<"\t-f\t\tUse a specific file"<<std::endl
+            <<"\t-d\t\tEnable debug mode"<<std::endl;
+    }else if(strcmpA(argv[1],"version")==0){
+        std::cout<<"Program version 1.0"<<std::endl;
+    }else if(strcmpA(argv[1],"run")==0){
+        make(file);
+        run(file);
+    }else {
+        std::cerr << "Please use a valid argument." << std::endl;
+        return 1;
+    }
 }
