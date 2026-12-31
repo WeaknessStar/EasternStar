@@ -10,6 +10,8 @@
     @del "$(output_path)/[Boot]/EasternStar/kernel/kernel.o"
     @del "$(output_path)/[Boot]/EasternStar/kernel/kernel.i"
 }
+@add_file "$(self_path)/kernel/common_kernel.mf"=>kernel
+@add_file "$(self_path)/platform/platform.mf
 //应添加点啥
 @task_end
 @exec kernel
