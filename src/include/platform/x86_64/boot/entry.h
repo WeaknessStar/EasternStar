@@ -1,5 +1,5 @@
 #pragma once
-#include <include/ESDef.h>
+#include <basic/ESDef.h>
 
 #ifdef __GNUC__
 #define GDT_COMMON(Limit, Base, Type, DPL, Present,Granularity) {(UInt16)Limit, (UInt16)Base, ((Base>>16)&0xFF), Type,DPL<<1,Present,Base>>24&0xFF,0 ,Granularity,((Base>>24)&0xFF)}
@@ -58,24 +58,26 @@ struct GDTElement_TSS{
 }__attribute__((packed));
 
 typedef struct InterruptTSS{
-    uint32_t reserved0;
-    uint64_t rsp0;
-    uint64_t rsp1;
-    uint64_t rsp2;
-    uint64_t reserved1;
-    uint64_t ist1;
-    uint64_t ist2;
-    uint64_t ist3;
-    uint64_t ist4;
-    uint64_t ist5;
-    uint64_t ist6;
-    uint64_t ist7;
-    uint64_t reserved2;
-    uint16_t reserved3;
-    uint16_t iomap_base;
+    Int32 reserved0;
+    Int64 rsp0;
+    Int64 rsp1;
+    Int64 rsp2;
+    Int64 reserved1;
+    Int64 ist1;
+    Int64 ist2;
+    Int64 ist3;
+    Int64 ist4;
+    Int64 ist5;
+    Int64 ist6;
+    Int64 ist7;
+    Int64 reserved2;
+    Int16 reserved3;
+    Int16 iomap_base;
 }__attribute__((packed));
 
 void ESCALL entry64(VoidPtr imagineBase,VoidPtr imagineSize,VoidPtr fileSystemBase,Int64 fileSystemSize,VoidPtr stackBase,
-    VoidPtr stackSize,VoidPtr memoryBase,VoidPtr memorySize,VoidPtr uefiPageTable,VoidPtr uefiMemoryMap,VoidPtr runtimeService,
-    VoidPtr arg,Int64 argLen);
+    VoidPtr stackSize,VoidPtr memoryBase,VoidPtr memorySize,VoidPtr uefiMemoryMapLength,VoidPtr uefiMemoryMap,VoidPtr runtimeService,
+    VoidPtr arg,Int64 argLen,Bool isP5Level,Int64 uefiMemoryMapDescriptorSize);
 void initIDT(VoidPtr idtBase,VoidPtr gdtBase,Int32 gdtSize,VoidPtr tssBase,Int32 tssSize,VoidPtr stackBase,VoidPtr stackSize);
+VoidPtr buildP5Table(VoidPtr UEFIMemoryMap,Int64 UEFIMemoryMapLength,Int64 UEFIMemoryMapDescriptorSize);
+VoidPtr buildP4Table(VoidPtr UEFIMemoryMap,Int64 UEFIMemoryMapLength,Int64 UEFIMemoryMapDescriptorSize);

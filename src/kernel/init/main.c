@@ -1,5 +1,3 @@
-#include "main.h"
+#include <kernel/init.h>
 
-Void _es_KernelInit_UEFI(Void){
-    
-}
+Void KernelStart(Void){}
